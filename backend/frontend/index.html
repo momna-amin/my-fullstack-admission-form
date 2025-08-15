@@ -1,0 +1,174 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Global University — Admission Portal</title>
+  <link rel="stylesheet" href="./styles.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="header">
+    <h1>🎓 Global University — Admission Portal</h1>
+    <div class="controls">
+      <button id="themeToggle" class="btn">Dark</button>
+      <button id="loginBtn" class="btn ghost">Admin Login</button>
+      <button id="toggleList" class="btn">📂 Show Applications</button>
+      <button id="logoutBtn" class="btn danger" style="display:none">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Applicant Form -->
+    <section class="card">
+      <h2>Application — Multi-step Form</h2>
+      <div style="display:flex;gap:.5rem;margin-bottom:1rem">
+        <div id="step1Indicator" class="badge">1 Personal</div>
+        <div id="step2Indicator" class="badge" style="opacity:.5">2 Academic</div>
+        <div id="step3Indicator" class="badge" style="opacity:.5">3 Documents</div>
+        <div id="step4Indicator" class="badge" style="opacity:.5">4 Review</div>
+      </div>
+
+      <form id="appForm">
+        <!-- Step 1 -->
+        <div id="step1" class="step">
+          <div class="form-grid">
+            <div class="form-group"><label>First Name*</label><input id="firstName" required/></div>
+            <div class="form-group"><label>Last Name*</label><input id="lastName" required/></div>
+            <div class="form-group"><label>Email*</label><input id="email" type="email" required/></div>
+            <div class="form-group"><label>Phone</label><input id="phone" type="tel"/></div>
+            <div class="form-group"><label>DOB*</label><input id="dob" type="date" required/></div>
+            <div class="form-group"><label>Gender*</label>
+              <select id="gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1"><label>Address*</label><input id="address" required/></div>
+            <div class="form-group"><label>City</label><input id="city"/></div>
+            <div class="form-group"><label>Country</label><input id="country"/></div>
+            <div class="form-group"><label>Postal Code</label><input id="postalCode"/></div>
+          </div>
+          <div class="actions-row" style="justify-content:flex-end">
+            <button type="button" id="toStep2" class="btn">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div id="step2" class="step" style="display:none">
+          <div class="form-grid">
+            <div class="form-group"><label>High School</label><input id="highSchool"/></div>
+            <div class="form-group"><label>High School GPA</label><input id="highSchoolGPA"/></div>
+            <div class="form-group"><label>Graduation Year</label><input id="graduationYear" type="number" min="1900" max="2100"/></div>
+            <div class="form-group"><label>Previous Degree</label><input id="previousDegree"/></div>
+            <div class="form-group"><label>Desired Course*</label>
+              <select id="desiredCourse" required>
+                <option value="">Select a course</option>
+                <option>Bachelor in Computer Science</option>
+                <option>Bachelor in Business Administration</option>
+                <option>Master in Data Science</option>
+                <option>Master in AI</option>
+              </select>
+            </div>
+            <div class="form-group" style="grid-column:1/-1"><label>Statement of Purpose*</label><textarea id="statement" required></textarea></div>
+          </div>
+          <div class="actions-row" style="justify-content:space-between">
+            <button type="button" id="backTo1" class="btn ghost">← Back</button>
+            <button type="button" id="toStep3" class="btn">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div id="step3" class="step" style="display:none">
+          <div class="form-grid">
+            <div class="form-group"><label>Profile Photo (jpg/png)</label><input id="photo" type="file" accept="image/*"/></div>
+            <div class="form-group"><label>Documents (CV, transcripts) — up to 5</label><input id="documents" type="file" accept=".pdf,image/*" multiple/></div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label>Preview</label>
+              <div style="display:flex;gap:.6rem;align-items:center">
+                <img id="photoPreview" class="avatar" style="display:none"/>
+                <div id="docsPreview" style="color:var(--muted)"></div>
+              </div>
+            </div>
+          </div>
+          <div class="actions-row" style="justify-content:space-between">
+            <button type="button" id="backTo2" class="btn ghost">← Back</button>
+            <button type="button" id="toStep4" class="btn">Next →</button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div id="step4" class="step" style="display:none">
+          <h3>Review & Submit</h3>
+          <div id="reviewArea" style="margin-bottom:1rem"></div>
+          <div style="display:flex;justify-content:space-between">
+            <button type="button" id="backTo3" class="btn ghost">← Back</button>
+            <button type="submit" id="submitApp" class="btn">Submit Application</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Live Preview -->
+    <aside class="card preview">
+      <h2>Live Preview</h2>
+      <div class="row">
+        <img id="miniPhoto" class="avatar" style="display:none"/>
+        <div>
+          <div id="miniName" style="font-weight:800">—</div>
+          <div class="meta" id="miniEmail">—</div>
+          <div class="meta" id="miniCourse"><span class="badge">Course</span> —</div>
+        </div>
+      </div>
+      <hr/>
+      <div class="meta">
+        <strong>DOB:</strong> <span id="miniDob">—</span><br/>
+        <strong>Gender:</strong> <span id="miniGender">—</span><br/>
+        <strong>Address:</strong> <span id="miniAddress">—</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Admin Dashboard -->
+  <section class="container" id="listWrap" style="display:none">
+    <div class="card">
+      <h2>Applications Dashboard (Admin)</h2>
+      <div class="search-row">
+        <input id="search" placeholder="Search name, email, course, statement..." />
+        <button id="refresh" class="btn ghost">Refresh</button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="modal" aria-hidden="true">
+    <div class="dialog">
+      <h3>Admin Login</h3>
+      <div class="form-group"><label>Email</label><input id="loginEmail" type="email"/></div>
+      <div class="form-group"><label>Password</label><input id="loginPassword" type="password"/></div>
+      <div class="actions-row" style="justify-content:flex-end">
+        <button id="closeLogin" class="btn ghost">Close</button>
+        <button id="doLogin" class="btn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script src="./app.js"></script>
+<!-- Font Awesome CDN (head tag me add karein) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Font Awesome CDN (head me add karo) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<footer class="custom-footer">
+    <p>
+         © 2025 — Prepared by <strong>Momina Amin</strong> 
+        <a href="https://github.com/YourGitHubUsername" target="_blank">
+            <i class="fab fa-github"></i>
+        </a>
+    </p>
+</footer>
+
+</body>
+</html>
+
